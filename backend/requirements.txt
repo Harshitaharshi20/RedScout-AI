@@ -98,7 +98,7 @@ nest-asyncio2==1.7.2
 networkx==3.6.1
 notebook==7.6.0
 notebook_shim==0.2.4
-numpy==2.5.0
+numpy==2.4.6
 openpyxl==3.1.5
 packaging==26.2
 pandas==3.0.3
@@ -133,7 +133,7 @@ python-jose==3.5.0
 python-json-logger==4.1.0
 python-multipart==0.0.32
 pytokens==0.4.1
-pywinpty==3.0.5
+pywinpty==3.0.5; sys_platform == "win32"
 PyYAML==6.0.3
 pyzmq==27.1.0
 referencing==0.37.0
@@ -148,7 +148,7 @@ rsa==4.9.1
 ruff==0.15.21
 safetensors==0.8.0
 scikit-learn==1.9.0
-scipy==1.18.0
+scipy==1.17.1
 Send2Trash==2.1.0
 sentence-transformers==5.6.0
 setuptools==81.0.0
