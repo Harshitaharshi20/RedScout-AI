@@ -1,0 +1,14 @@
+pandas
+numpy
+sentence-transformers
+faiss-cpu
+scikit-learn
+python-docx
+tqdm
+google-generativeai
+jupyter
+fastapi
+uvicorn
+python-dotenv
+pytest-cov
+coverage
