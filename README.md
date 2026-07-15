@@ -1,143 +1,285 @@
-# RedScout AI Hiring Assistant
+# 🚀 RedScout AI
 
-An intelligent, explainable AI recruitment assistant that structures unstructured resume documents, identifies hidden talent signals, and matches candidates to positions with explainable, human-like logic.
+### Explainable AI Hiring Assistant that thinks like a human recruiter.
 
----
+RedScout AI is an AI-powered hiring platform that transforms unstructured resumes into structured candidate intelligence, discovers hidden talent using semantic AI, and provides transparent, explainable hiring recommendations. Built for recruiters who want faster, smarter, and more trustworthy hiring decisions.
 
-## 🚀 Key Features
+## 🌟 Why RedScout AI?
 
-* **Resume Structured Parsing**: Parses raw `.pdf` and `.docx` resumes into highly structured JSON profiles using Google Gemini.
-* **Explainable Matching**: Computes overall matching scores and outputs detailed natural language explanations of strengths, alignment gaps, and hidden talents.
-* **Telemetry Dashboard**: Tracks hiring statistics, active pipelines, and system connectivity (PostgreSQL, FAISS, Gemini) in real time.
-* **Vector Semantic Search**: Leverages local FAISS vector indices for semantic candidate retrieval based on sentence embedding proximity.
-* **Multi-tenant Organization Isolation**: Strictly isolates all jobs, resumes, candidates, and AI logs under the authenticated user's organization.
+Traditional Applicant Tracking Systems (ATS) rely heavily on keyword matching, causing highly qualified candidates to be overlooked.
 
----
+RedScout AI addresses this challenge by combining Large Language Models, semantic search, explainable AI, and recruiter-friendly insights to identify the best candidates—not just the ones with the right keywords.
 
-## 🛠️ Tech Stack
+## ✨ Key Features
 
-### Backend
-* **Web Framework**: FastAPI (Uvicorn ASGI server)
-* **Vector Store**: FAISS (Facebook AI Similarity Search)
-* **Embeddings**: Sentence Transformers (`all-MiniLM-L6-v2`)
-* **LLM Core**: Google Gemini API (`gemini-1.5-flash` / `gemini-2.0-flash`)
-* **Database**: PostgreSQL (SQLAlchemy Async engine, Alembic migrations)
+### 📄 AI Resume Intelligence
+- Parse PDF and DOCX resumes into structured candidate profiles
+- Extract skills, experience, education, certifications, and achievements
+- Normalize inconsistent resume formats using Google Gemini
 
-### Frontend
-* **Core**: Next.js 16 (React 19, TypeScript)
-* **Styling**: Vanilla Tailwind CSS v4
-* **State Management**: Zustand
-* **Client Data Fetching**: Axios & React Query
+### 🎯 Explainable Candidate Matching
+- AI-powered semantic candidate ranking
+- Human-readable reasoning behind every recommendation
+- Confidence scoring with transparent explanations
+- Strength and gap analysis for every candidate
 
----
+### 💎 Hidden Talent Discovery
+- Identify transferable skills
+- Detect overlooked experience
+- Highlight growth potential
+- Surface non-obvious strengths
 
-## 📦 Docker Orchestration Setup
+### 🔍 Semantic Search
+- FAISS-powered vector similarity search
+- Sentence Transformer embeddings
+- Meaning-based candidate retrieval
+- Fast and relevant candidate discovery
 
-Docker is the recommended approach for starting all microservices (Frontend, Backend, and PostgreSQL database) with network isolation.
+### 📊 Recruiter Dashboard
+- Hiring pipeline overview
+- Candidate analytics
+- Job insights
+- AI processing telemetry
+- System health monitoring
 
-### Prerequisites
-* Docker and Docker Compose installed.
-* A Google Gemini API Key.
-
-### Quick Start
-1. **Clone the repository** and navigate to the directory:
-   ```bash
-   cd RedScout-AI
-   ```
-2. **Create the environment file** from the template:
-   ```bash
-   cp .env.example .env
-   ```
-3. **Configure your credentials** in `.env`:
-   * Set `GOOGLE_API_KEY` to your Gemini key.
-   * Generate a secure string for `JWT_SECRET`.
-4. **Boot all services**:
-   ```bash
-   docker compose up --build -d
-   ```
-5. **Verify health**:
-   * Frontend will be accessible at: `http://localhost:3000`
-   * Backend API docs at: `http://localhost:8000/docs`
-   * Readiness status at: `http://localhost:8000/api/v1/health`
+### 🔒 Enterprise Ready
+- JWT Authentication
+- Multi-tenant organization isolation
+- Secure REST APIs
+- Role-based access control
 
 ---
 
-## 💻 Local Developer Setup (Without Docker)
+### 🏗️ System Architecture
 
-### Backend Local Setup
-1. Navigate into the backend directory and create a virtual environment:
-   ```bash
-   cd backend
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Create `.env` in the `backend` folder and configure database settings:
-   ```bash
-   cp .env.example .env
-   ```
-4. Run Alembic migrations:
-   ```bash
-   alembic upgrade head
-   ```
-5. Run the development server:
-   ```bash
-   uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-   ```
-
-### Frontend Local Setup
-1. Navigate into the frontend directory:
-   ```bash
-   cd frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Run the Next.js development server:
-   ```bash
-   npm run dev
-   ```
-
----
-
-## 🧪 Running Tests
-
-### Backend Unit & Integration Tests
-Set `PYTHONPATH` to include the project root, configure environment credentials, and execute `pytest`:
-```bash
-# On Windows PowerShell
-$env:PYTHONPATH="c:\path\to\RedScout-AI"
-venv\Scripts\pytest
-
-# On Linux/macOS
-export PYTHONPATH=$(pwd)
-venv/bin/pytest
+```text
+                  Resume Upload
+                        │
+                        ▼
+               Document Processing
+                        │
+                        ▼
+        Google Gemini Information Extraction
+                        │
+                        ▼
+          Structured Candidate Profile
+                        │
+        ┌───────────────┴────────────────┐
+        ▼                                ▼
+ Sentence Embeddings              Hidden Talent Analysis
+        │                                │
+        └───────────────┬────────────────┘
+                        ▼
+            Explainable AI Ranking Engine
+                        │
+                        ▼
+          Recruiter Dashboard & Insights
 ```
 
 ---
 
-## ☁️ Production Deployment Instructions
+# 🛠️ Tech Stack
 
-### Database (Neon PostgreSQL / Supabase)
-1. Create a serverless PostgreSQL database on **Neon.tech** or **Supabase**.
-2. Copy the connection string. Replace the driver with `+asyncpg` for SQLAlchemy compatibility (e.g. `postgresql+asyncpg://...`).
+| Category | Technology |
+|-----------|------------|
+| Frontend | Next.js 16, React 19, TypeScript |
+| Styling | Tailwind CSS v4 |
+| State Management | Zustand |
+| API Client | Axios |
+| Data Fetching | TanStack Query |
+| Backend | FastAPI |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy Async |
+| AI Model | Google Gemini |
+| Embeddings | Sentence Transformers |
+| Vector Database | FAISS |
+| Authentication | JWT |
+| Migrations | Alembic |
+| Deployment | Docker & Docker Compose |
 
-### Backend (Railway / Render)
-1. Deploy the `backend/` subfolder.
-2. Railway and Render will auto-detect the `Dockerfile` and build it.
-3. Configure the following Environment Variables in the service settings:
-   * `DATABASE_URL` (your Neon/Supabase asyncpg string)
-   * `JWT_SECRET` (generate a secure random 32-byte string)
-   * `GOOGLE_API_KEY` (Gemini API key)
-   * `ALLOWED_ORIGINS` (JSON list including your production frontend URL)
+---
 
-### Frontend (Vercel)
-1. Connect the repository to **Vercel**.
-2. Set the root directory of the project to `frontend`.
-3. Add the build-time environment variable:
-   * `NEXT_PUBLIC_API_URL` pointing to your production backend API URL (e.g., `https://backend.redscout.ai/api/v1`).
-4. Click **Deploy**.
+# 📂 Project Structure
+
+```text
+RedScout-AI/
+│
+├── backend/          FastAPI Backend
+├── frontend/         Next.js Frontend
+├── docs/             Project Documentation
+├── data/             Sample Datasets
+├── notebooks/        Data Exploration
+├── scripts/          Utility Scripts
+├── outputs/          Generated Outputs
+├── uploads/          Uploaded Resume Files
+└── docker-compose.yml
+```
+
+---
+
+# 🚀 Quick Start
+
+## Clone Repository
+
+```bash
+git clone https://github.com/<your-username>/RedScout-AI.git
+
+cd RedScout-AI
+```
+
+---
+
+## Docker Setup (Recommended)
+
+Create the environment file
+
+```bash
+cp .env.example .env
+```
+
+Configure:
+
+- GOOGLE_API_KEY
+- DATABASE_URL
+- JWT_SECRET
+
+Start the application
+
+```bash
+docker compose up --build -d
+```
+
+---
+
+### Application URLs
+
+| Service | URL |
+|----------|-----|
+| Frontend | http://localhost:3000 |
+| Backend API | http://localhost:8000 |
+| API Documentation | http://localhost:8000/docs |
+| Health Check | http://localhost:8000/api/v1/health |
+
+---
+
+# 💻 Local Development
+
+## Backend
+
+```bash
+cd backend
+
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# Linux / macOS
+source venv/bin/activate
+
+pip install -r requirements.txt
+
+alembic upgrade head
+
+uvicorn app.main:app --reload
+```
+
+---
+
+## Frontend
+
+```bash
+cd frontend
+
+npm install
+
+npm run dev
+```
+
+---
+
+# 🧪 Running Tests
+
+### Backend
+
+```bash
+pytest
+```
+
+### Frontend
+
+```bash
+npm test
+```
+
+---
+
+Deployment
+
+| Component | Platform |
+|-----------|----------|
+| Frontend | Vercel |
+| Backend | Railway / Render |
+| Database | PostgreSQL (Neon / Supabase) |
+| Containerization | Docker |
+
+---
+
+🎯 Why Choose RedScout AI?
+
+| Traditional ATS | RedScout AI |
+|-----------------|-------------|
+| Keyword-based filtering | Semantic understanding |
+| Black-box AI ranking | Explainable AI decisions |
+| Misses hidden talent | Identifies transferable skills |
+| Limited recruiter insights | Rich candidate intelligence |
+| Static scoring | Human-like reasoning |
+
+---
+
+# Roadmap
+
+- AI Interview Assistant
+- Recruiter Copilot
+- Email Automation
+- Calendar Integration
+- Team Collaboration
+- Advanced Analytics
+- Multi-language Resume Support
+- Intelligent Hiring Reports
+
+---
+
+🤝 Contributing
+
+Contributions, ideas, and feedback are always welcome.
+
+If you'd like to improve RedScout AI, feel free to open an issue or submit a pull request.
+
+---
+
+👩‍💻 Developer
+
+**D Harshita**
+
+Passionate Full Stack Developer and AI Enthusiast, focused on building intelligent, explainable software that solves real-world problems through modern AI and scalable engineering.
+
+---
+
+Acknowledgements
+
+Special thanks to the amazing open-source ecosystem powering this project.
+
+- Google Gemini
+- FastAPI
+- Next.js
+- PostgreSQL
+- SQLAlchemy
+- FAISS
+- Sentence Transformers
+- Tailwind CSS
+- Docker
+
+⭐ If you found this project interesting, consider giving it a Star!
+
+Building AI-powered hiring that is transparent, explainable, and human-centric.
