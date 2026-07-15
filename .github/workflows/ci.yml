@@ -25,6 +25,12 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/redscout
+      JWT_SECRET: ci_test_secret_key_32_bytes_long_here
+      GOOGLE_API_KEY: mock_key
+
     steps:
       - uses: actions/checkout@v4
 
@@ -45,12 +51,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
 
+      - name: Run Database Migrations
+        working-directory: backend
+        run: |
+          alembic upgrade head
+
       - name: Run Pytest
-        env:
-          PYTHONPATH: ${{ github.workspace }}
-          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/redscout
-          JWT_SECRET: ci_test_secret_key_32_bytes_long_here
-          GOOGLE_API_KEY: mock_key
         run: |
           pytest
 
