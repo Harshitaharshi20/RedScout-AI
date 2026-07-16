@@ -121,7 +121,7 @@ export interface ResumeStatusDetailResponse {
   current_step: string;
   ai_job_status?: string;
   timestamps: ResumeTimestamps;
-  processing_metadata?: Record<string, any>;
+  processing_metadata?: Record<string, unknown>;
 }
 
 export interface ResumeListResponse {
@@ -137,7 +137,7 @@ export interface CandidateResponse {
   name: string;
   email?: string;
   phone?: string;
-  structured_profile?: Record<string, any>;
+  structured_profile?: Record<string, unknown>;
   created_at: string;
   updated_at?: string;
 }

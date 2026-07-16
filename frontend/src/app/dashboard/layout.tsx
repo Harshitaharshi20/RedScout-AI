@@ -7,13 +7,14 @@ import { useSidebarStore } from "@/stores/sidebar-store";
 import { motion, AnimatePresence } from "framer-motion";
 import { pageTransition } from "@/lib/motion";
 import { usePathname } from "next/navigation";
+import { FloatingDemoRail } from "@/components/layout/FloatingDemoRail";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const isCollapsed = useSidebarStore((state) => state.isCollapsed);
   const pathname = usePathname();
 
   return (
-    <div className="flex min-h-screen bg-bg-base overflow-hidden">
+    <div className="flex min-h-screen bg-transparent overflow-hidden">
       {/* Left Navigation Sidebar */}
       <Sidebar />
 
@@ -43,6 +44,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </motion.div>
             </AnimatePresence>
           </main>
+          
+          <FloatingDemoRail />
         </motion.div>
       </div>
     </div>

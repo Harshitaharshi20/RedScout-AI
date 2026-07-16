@@ -6,22 +6,24 @@ export function EmptyState({
   title,
   description,
   actionLabel,
-  onAction
+  onAction,
+  icon: Icon = FolderOpen
 }: {
   title: string;
   description: string;
   actionLabel?: string;
   onAction?: () => void;
+  icon?: React.ElementType;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center p-8 rounded-xl border border-dashed border-border-default bg-bg-surface/20 select-none">
-      <div className="w-14 h-14 rounded-full bg-bg-elevated border border-border-subtle flex items-center justify-center mb-5">
-        <FolderOpen className="w-6 h-6 text-text-tertiary" />
+    <div className="flex flex-col items-center justify-center text-center p-12 rounded-2xl border border-dashed border-border-glass bg-white/5 select-none hover:bg-white/10 transition-colors">
+      <div className="w-16 h-16 rounded-2xl glass-panel flex items-center justify-center mb-6 shadow-glow">
+        <Icon className="w-8 h-8 text-faint" />
       </div>
-      <h3 className="text-sm font-semibold text-text-primary">{title}</h3>
-      <p className="text-xs text-text-tertiary mt-2 max-w-xs leading-relaxed">{description}</p>
+      <h3 className="text-lg font-bold text-text-main tracking-tight">{title}</h3>
+      <p className="text-sm text-muted mt-2 max-w-sm leading-relaxed">{description}</p>
       {actionLabel && onAction && (
-        <Button onClick={onAction} className="mt-5" size="sm">
+        <Button onClick={onAction} className="mt-8" variant="secondary">
           {actionLabel}
         </Button>
       )}

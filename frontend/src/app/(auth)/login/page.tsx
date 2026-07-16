@@ -55,21 +55,21 @@ export default function LoginPage() {
   return (
     <div className="space-y-6 select-none">
       <div className="space-y-1">
-        <h2 className="text-xl font-bold text-text-primary">Welcome Back</h2>
-        <p className="text-xs text-text-tertiary">Sign in to your Recruiter workspace</p>
+        <h2 className="text-xl font-display font-black text-text-main tracking-tight">Welcome Back</h2>
+        <p className="text-xs text-muted">Sign in to your Recruiter workspace</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-1">
-          <label className="text-xs font-semibold text-text-secondary">Email Address</label>
+          <label className="text-xs font-semibold text-muted">Email Address</label>
           <Input type="email" placeholder="name@company.com" error={!!errors.email} {...register("email")} />
           {errors.email && <p className="text-[10px] text-danger">{errors.email.message}</p>}
         </div>
 
         <div className="space-y-1">
           <div className="flex justify-between items-center">
-            <label className="text-xs font-semibold text-text-secondary">Password</label>
-            <Link href="/forgot-password" className="text-[10px] text-brand-400 hover:text-brand-300">Forgot Password?</Link>
+            <label className="text-xs font-semibold text-muted">Password</label>
+            <Link href="/forgot-password" className="text-[10px] text-[#2F2F2F] hover:text-[#2F2F2F]/80">Forgot Password?</Link>
           </div>
           <Input type="password" placeholder="••••••••" error={!!errors.password} {...register("password")} />
           {errors.password && <p className="text-[10px] text-danger">{errors.password.message}</p>}
@@ -87,9 +87,9 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <div className="text-center text-xs text-text-tertiary">
+      <div className="text-center text-xs text-muted">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="text-brand-400 hover:text-brand-300 font-semibold">Sign Up</Link>
+        <Link href="/register" className="text-[#2F2F2F] hover:text-[#2F2F2F]/80 font-semibold">Sign Up</Link>
       </div>
     </div>
   );

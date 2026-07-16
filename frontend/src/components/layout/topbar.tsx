@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import { Menu, Search, Moon, Sun, Bell } from "lucide-react";
+import { Menu, Search, Moon, Sun, Bell, Sparkles, Rocket } from "lucide-react";
 import { useSidebarStore } from "@/stores/sidebar-store";
 import { useThemeStore } from "@/stores/theme-store";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { cn } from "@/lib/cn";
 
 export default function Topbar() {
   const { toggleMobile } = useSidebarStore();
@@ -29,27 +30,27 @@ export default function Topbar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 w-full border-b border-border-subtle bg-bg-base/60 backdrop-blur-md px-6 flex items-center justify-between shadow-sm">
+    <header className="sticky top-0 z-30 h-[72px] w-full glass-panel border-b border-x-0 border-t-0 border-border-glass px-6 flex items-center justify-between shadow-sm">
       {/* Left items: Breadcrumbs & mobile toggle */}
       <div className="flex items-center gap-4">
         <button
           onClick={toggleMobile}
-          className="p-2 rounded-md hover:bg-bg-elevated text-text-tertiary hover:text-text-primary md:hidden"
+          className="p-2 rounded-xl hover:bg-black/[0.04] text-muted hover:text-text-main md:hidden transition-colors border border-transparent hover:border-border-glass"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         {/* Dynamic breadcrumb path display */}
-        <nav className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-text-tertiary">
+        <nav className="hidden sm:flex items-center gap-2 text-sm font-medium">
           {getBreadcrumbs().map((b, idx, arr) => {
             const isLast = idx === arr.length - 1;
             return (
               <React.Fragment key={b.href}>
-                {idx > 0 && <span className="text-text-disabled">/</span>}
+                {idx > 0 && <span className="text-border-glass-strong">/</span>}
                 {isLast ? (
-                  <span className="text-text-primary font-semibold">{b.label}</span>
+                  <span className="text-text-main font-semibold tracking-wide">{b.label}</span>
                 ) : (
-                  <Link href={b.href} className="hover:text-text-secondary transition-colors">
+                  <Link href={b.href} className="text-muted hover:text-text-main transition-colors">
                     {b.label}
                   </Link>
                 )}
@@ -62,23 +63,28 @@ export default function Topbar() {
       {/* Right items: System status & theme */}
       <div className="flex items-center gap-3">
         {/* Spotlight command bar button (Mock trigger) */}
-        <button className="flex items-center gap-2 px-3 py-1.5 text-xs text-text-tertiary bg-bg-surface hover:bg-bg-elevated border border-border-subtle rounded-lg w-40 sm:w-56 text-left transition-colors">
-          <Search className="w-3.5 h-3.5" />
-          <span>Search or type ⌘K...</span>
+        <button className="hidden md:flex items-center gap-2 px-3.5 py-2 text-xs text-muted bg-gray-100 hover:bg-black/[0.04] border border-border-glass rounded-xl w-40 sm:w-64 text-left transition-colors shadow-inner">
+          <Search className="w-4 h-4 text-faint" />
+          <span className="flex-1">Search candidates...</span>
+          <kbd className="hidden sm:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded bg-black/[0.04] border border-border-glass text-faint">⌘K</kbd>
+        </button>
+
+        <button className="md:hidden p-2 rounded-xl hover:bg-black/[0.04] text-muted hover:text-text-main transition-colors border border-transparent hover:border-border-glass">
+           <Search className="w-5 h-5" />
         </button>
 
         {/* Theme Switcher Toggle */}
         <button
           onClick={toggleTheme}
-          className="p-2 rounded-lg hover:bg-bg-elevated text-text-secondary hover:text-text-primary transition-all duration-150"
+          className="p-2 rounded-xl hover:bg-black/[0.04] text-muted hover:text-text-main transition-colors border border-transparent hover:border-border-glass"
         >
-          {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          {theme === "light" ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
         </button>
 
         {/* Alerts / Notification bell */}
-        <button className="p-2 rounded-lg hover:bg-bg-elevated text-text-secondary hover:text-text-primary relative transition-all duration-150">
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-500 ring-2 ring-bg-base" />
+        <button className="p-2 rounded-xl hover:bg-black/[0.04] text-muted hover:text-text-main relative transition-colors border border-transparent hover:border-border-glass">
+          <Bell className="w-5 h-5" />
+          <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#2F2F2F] shadow-[0_0_8px_rgba(17,17,17,0.3)]" />
         </button>
       </div>
     </header>

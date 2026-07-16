@@ -10,6 +10,9 @@ class RankingBreakdown(BaseModel):
     certification_score: float
     language_score: float
     soft_skill_score: float
+    hidden_talent_bonus: Optional[float] = 0.0
+    hidden_talent_reason: Optional[str] = None
+    hidden_talent_skills: Optional[List[str]] = None
 
 class RankingResult(BaseModel):
     overall_score: float

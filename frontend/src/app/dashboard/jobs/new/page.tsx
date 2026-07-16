@@ -17,6 +17,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ScoreRing } from "@/components/shared/score-ring";
+import { SkillChips } from "@/components/ui/skill-chips";
+import { EmptyState } from "@/components/shared/empty-state";
 import { useNotificationStore } from "@/stores/notification-store";
 import { jobsApi } from "@/lib/api-services";
 import { fadeUp, staggerContainer } from "@/lib/motion";
@@ -73,11 +75,11 @@ export default function JobNewPage() {
         title: "Analysis Complete",
         message: "Gemini successfully generated structured candidate matching targets."
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       addNotification({
         type: "danger",
         title: "Analysis Failed",
-        message: err?.response?.data?.detail || "Could not parse the job description."
+        message: (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail || "Position creation logic failed."
       });
     } finally {
       setIsAnalyzing(false);
@@ -94,15 +96,15 @@ export default function JobNewPage() {
       {/* SECTION 1: Page Header */}
       <motion.div variants={fadeUp} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-text-primary">Job Intelligence Workspace</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-text-primary font-display">Job Intelligence Workspace</h1>
           <p className="text-xs text-text-tertiary mt-1">Write descriptions and let AI build structured profiles.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={triggerAnalysis} variant="brand" size="sm" className="flex items-center gap-1.5" disabled={isAnalyzing}>
+          <Button onClick={triggerAnalysis} size="sm" className="flex items-center gap-1.5 bg-gradient-to-r from-[#2F2F2F]/20 to-[#111111]/20 border-white/10 hover:border-[#2F2F2F]/50 text-text-main transition-all group" disabled={isAnalyzing}>
             {isAnalyzing ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2F2F2F]" />
             ) : (
-              <Cpu className="w-3.5 h-3.5 text-accent-cyan" />
+              <Cpu className="w-3.5 h-3.5 text-[#2F2F2F] group-hover:scale-110 transition-transform" />
             )}
             <span>{isAnalyzing ? "Analyzing..." : "Run AI Analysis"}</span>
           </Button>
@@ -112,18 +114,19 @@ export default function JobNewPage() {
       {/* SECTION 2: AI Recruiter Status Banner */}
       <motion.div
         variants={fadeUp}
-        className="flex items-center justify-between p-4 rounded-xl border border-accent-cyan/15 bg-accent-cyan-dim/5 backdrop-blur-sm"
+        className="flex items-center justify-between p-4 rounded-xl border border-[#2F2F2F]/20 bg-[#2F2F2F]/5 backdrop-blur-md shadow-[0_0_15px_rgba(34,211,238,0.05)] relative overflow-hidden"
       >
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-bg-surface border border-accent-cyan/20 flex items-center justify-center text-accent-cyan">
+        <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-[#2F2F2F] to-[#111111]"></div>
+        <div className="flex items-center gap-3 relative z-10">
+          <div className="w-9 h-9 rounded-lg bg-black/40 border border-[#2F2F2F]/30 flex items-center justify-center text-[#2F2F2F] shadow-[0_0_10px_rgba(34,211,238,0.2)]">
             <Brain className="w-4.5 h-4.5 animate-pulse" />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-text-primary">AI Recruiter Context Active</h4>
-            <p className="text-[10px] text-text-tertiary">Gemini-1.5-flash is configured at temp 0.2 with JSON schemas.</p>
+            <h4 className="text-sm font-bold text-text-primary tracking-tight">AI Recruiter Context Active</h4>
+            <p className="text-[10px] text-faint font-mono tracking-widest uppercase mt-0.5">Gemini-1.5-flash is configured at temp 0.2 with JSON schemas.</p>
           </div>
         </div>
-        <div className="text-right text-[11px] font-semibold text-accent-cyan">
+        <div className="text-right text-[11px] font-semibold text-[#2F2F2F] relative z-10">
           <span>AI Engine: 92% Confidence target</span>
         </div>
       </motion.div>
@@ -132,55 +135,75 @@ export default function JobNewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* SECTION 3: Left Panel - Job Editor (7 columns) */}
         <motion.div variants={fadeUp} className="lg:col-span-7 space-y-6">
-          <Card>
-            <CardHeader className="pb-4">
+          <Card glass hoverGlow>
+            <CardHeader className="border-b border-white/5 pb-4">
               <CardTitle className="text-base font-bold text-text-primary">Position Parameters</CardTitle>
-              <CardDescription>Specify the corporate metadata and raw requirements description.</CardDescription>
+              <CardDescription className="text-xs text-faint">Specify the corporate metadata and raw requirements description.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 pt-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-text-secondary">Job Title</label>
-                  <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+                  <label className="text-xs font-semibold text-text-secondary font-mono tracking-widest uppercase">Job Title</label>
+                  <Input 
+                    value={title} 
+                    onChange={(e) => setTitle(e.target.value)} 
+                    className="border-white/10 glass-panel focus-visible:ring-cyan/50 bg-white/5"
+                  />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-text-secondary">Department</label>
-                  <Input value={department} onChange={(e) => setDepartment(e.target.value)} />
+                  <label className="text-xs font-semibold text-text-secondary font-mono tracking-widest uppercase">Department</label>
+                  <Input 
+                    value={department} 
+                    onChange={(e) => setDepartment(e.target.value)} 
+                    className="border-white/10 glass-panel focus-visible:ring-cyan/50 bg-white/5"
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-text-secondary">Location</label>
-                  <Input value={location} onChange={(e) => setLocation(e.target.value)} />
+                  <label className="text-xs font-semibold text-text-secondary font-mono tracking-widest uppercase">Location</label>
+                  <Input 
+                    value={location} 
+                    onChange={(e) => setLocation(e.target.value)} 
+                    className="border-white/10 glass-panel focus-visible:ring-cyan/50 bg-white/5"
+                  />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-text-secondary">Employment Type</label>
-                  <Input value={empType} onChange={(e) => setEmpType(e.target.value)} />
+                  <label className="text-xs font-semibold text-text-secondary font-mono tracking-widest uppercase">Employment Type</label>
+                  <Input 
+                    value={empType} 
+                    onChange={(e) => setEmpType(e.target.value)} 
+                    className="border-white/10 glass-panel focus-visible:ring-cyan/50 bg-white/5"
+                  />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-text-secondary">Salary Budget</label>
-                  <Input value={salaryRange} onChange={(e) => setSalaryRange(e.target.value)} />
+                  <label className="text-xs font-semibold text-text-secondary font-mono tracking-widest uppercase">Salary Budget</label>
+                  <Input 
+                    value={salaryRange} 
+                    onChange={(e) => setSalaryRange(e.target.value)} 
+                    className="border-white/10 glass-panel focus-visible:ring-cyan/50 bg-white/5"
+                  />
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <div className="flex justify-between items-center select-none">
-                  <label className="text-xs font-semibold text-text-secondary">Job Description</label>
-                  <span className="text-[10px] text-text-tertiary">
+              <div className="space-y-1 pt-2">
+                <div className="flex justify-between items-center select-none mb-1">
+                  <label className="text-xs font-semibold text-text-secondary font-mono tracking-widest uppercase">Job Description</label>
+                  <span className="text-[10px] font-mono tracking-widest text-[#2F2F2F]">
                     {wordCount} words | {charCount} chars
                   </span>
                 </div>
                 <Textarea
                   placeholder="Paste or write the requirements description here. Minimum 10 characters."
-                  className="min-h-[250px] font-sans text-sm resize-y"
+                  className="min-h-[250px] font-sans text-sm resize-y border-white/10 glass-panel focus-visible:ring-cyan/50 bg-white/5 text-text-main/90"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[10px] text-text-tertiary pt-2 border-t border-border-subtle">
-                <span className="flex items-center gap-1">
+              <div className="flex items-center justify-between text-[10px] font-mono tracking-widest text-faint pt-4 border-t border-white/5 uppercase">
+                <span className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-success animate-ping" />
                   <span>Autosave active</span>
                 </span>
@@ -201,16 +224,17 @@ export default function JobNewPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
               >
-                <Card className="border-accent-cyan/15 bg-accent-cyan-dim/5">
-                  <CardHeader>
-                    <CardTitle className="text-sm font-bold text-accent-cyan flex items-center gap-2">
+                <Card className="border-[#2F2F2F]/30 bg-[#2F2F2F]/5 relative overflow-hidden shadow-[0_0_20px_rgba(34,211,238,0.1)]">
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#2F2F2F]/10 to-[#111111]/5 animate-pulse" />
+                  <CardHeader className="relative z-10 border-b border-[#2F2F2F]/10 pb-4">
+                    <CardTitle className="text-sm font-bold text-[#2F2F2F] flex items-center gap-2">
                       <Brain className="w-4 h-4 animate-pulse" />
                       <span>Gemini JD Tokenizer Running</span>
                     </CardTitle>
-                    <CardDescription>Translating requirements into vector scoring targets.</CardDescription>
+                    <CardDescription className="text-xs text-faint">Translating requirements into vector scoring targets.</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-5 flex flex-col items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-accent-cyan mb-2" />
+                  <CardContent className="space-y-5 flex flex-col items-center justify-center py-12 relative z-10">
+                    <Loader2 className="w-8 h-8 animate-spin text-[#2F2F2F] mb-2" />
                     <p className="text-xs font-bold text-text-secondary">Extracting structured details and calling Gemini analyzer...</p>
                   </CardContent>
                 </Card>
@@ -227,7 +251,7 @@ export default function JobNewPage() {
                 className="space-y-6"
               >
                 {/* Confidence Card */}
-                <Card className="overflow-hidden">
+                <Card glass hoverGlow>
                   <CardContent className="p-6 flex items-center justify-between gap-4">
                     <div>
                       <h3 className="text-sm font-bold text-text-primary">Extraction Confidence</h3>
@@ -238,18 +262,18 @@ export default function JobNewPage() {
                 </Card>
 
                 {/* Generated Summary Card */}
-                <Card>
-                  <CardHeader>
+                <Card glass hoverGlow>
+                  <CardHeader className="border-b border-white/5 pb-4">
                     <CardTitle className="text-sm font-bold text-text-primary">AI Summary Profile</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4 text-xs text-text-secondary leading-relaxed">
+                  <CardContent className="space-y-4 text-xs text-text-secondary leading-relaxed pt-5">
                     <p>
-                      <strong>Summary:</strong> {parsedJob.structured_requirements?.job_summary || "Profile structured successfully."}
+                      <strong className="text-text-main font-mono text-[10px] uppercase tracking-widest mr-2">Summary:</strong> {parsedJob.structured_requirements?.job_summary || "Profile structured successfully."}
                     </p>
                     {parsedJob.structured_requirements?.responsibilities && parsedJob.structured_requirements.responsibilities.length > 0 && (
-                      <div className="border-t border-border-subtle pt-3">
-                        <p className="font-bold text-text-primary mb-1">Key Objectives & Responsibilities:</p>
-                        <ul className="list-disc pl-4 space-y-1">
+                      <div className="border-t border-white/5 pt-4">
+                        <p className="font-bold text-text-primary mb-2">Key Objectives & Responsibilities:</p>
+                        <ul className="list-disc pl-4 space-y-1.5 text-text-main/80 marker:text-[#2F2F2F]">
                           {parsedJob.structured_requirements.responsibilities.map((resp, idx) => (
                             <li key={idx}>{resp}</li>
                           ))}
@@ -261,47 +285,45 @@ export default function JobNewPage() {
 
                 {/* Skills tags groups */}
                 {parsedJob.structured_requirements?.required_skills && parsedJob.structured_requirements.required_skills.length > 0 && (
-                  <Card>
-                    <CardHeader>
+                  <Card glass hoverGlow>
+                    <CardHeader className="border-b border-white/5 pb-4">
                       <CardTitle className="text-sm font-bold text-text-primary">Required Competencies</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-text-tertiary uppercase">Target Skills</span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {parsedJob.structured_requirements.required_skills.map((skill, idx) => (
-                            <Badge variant="brand" key={idx}>{skill}</Badge>
-                          ))}
-                        </div>
+                    <CardContent className="space-y-3 pt-5">
+                      <div className="space-y-3">
+                        <span className="text-[10px] font-bold font-mono tracking-widest text-faint uppercase">Target Skills</span>
+                        <SkillChips skills={parsedJob.structured_requirements.required_skills} variant="matched" />
                       </div>
                     </CardContent>
                   </Card>
                 )}
 
                 {/* Experience recommendations */}
-                <Card>
-                  <CardHeader>
+                <Card glass hoverGlow>
+                  <CardHeader className="border-b border-white/5 pb-4">
                     <CardTitle className="text-sm font-bold text-text-primary">Seniority Recommendation</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="space-y-4 pt-5">
                     <div className="flex justify-between items-center text-xs font-semibold text-text-secondary">
                       <span>Targeting level</span>
-                      <Badge variant="info">{parsedJob.structured_requirements?.experience_level || "Not specified"}</Badge>
+                      <Badge className="bg-[#2F2F2F]/10 text-[#2F2F2F] hover:bg-[#2F2F2F]/20 border-[#2F2F2F]/20">{parsedJob.structured_requirements?.experience_level || "Not specified"}</Badge>
                     </div>
                   </CardContent>
                 </Card>
 
                 {/* Published Recruiter Preview */}
-                <Card className="border-border-default bg-bg-surface/80">
-                  <CardHeader>
-                    <CardTitle className="text-xs font-bold text-text-tertiary uppercase">Published Recruiter Preview</CardTitle>
+                <Card className="border border-[#111111]/30 bg-[#111111]/5 shadow-[0_0_15px_rgba(124,92,252,0.1)] hover:-translate-y-1 transition-all duration-300">
+                  <CardHeader className="border-b border-[#111111]/10 pb-3">
+                    <CardTitle className="text-[10px] font-bold font-mono tracking-widest text-[#111111] uppercase flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" /> Published Recruiter Preview
+                    </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-3 font-sans text-xs">
+                  <CardContent className="space-y-3 font-sans text-xs pt-4">
                     <h2 className="text-base font-extrabold text-text-primary">{parsedJob.title}</h2>
                     <p className="text-text-secondary">{location} • {empType} • {salaryRange}</p>
                     <div className="flex gap-2 mt-4">
                       <Link href={`/dashboard/jobs/${parsedJob.id}`} className="flex-grow">
-                        <Button size="sm" className="w-full">
+                        <Button size="sm" className="w-full bg-white/10 hover:bg-white/20 text-text-main border-white/5">
                           <span>View Full Profile</span>
                         </Button>
                       </Link>
@@ -319,19 +341,11 @@ export default function JobNewPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                <Card className="border-dashed border-border-default/80 bg-bg-surface/10 py-12 text-center">
-                  <CardContent className="flex flex-col items-center justify-center gap-4">
-                    <div className="w-12 h-12 rounded-lg bg-bg-elevated border border-border-subtle flex items-center justify-center text-text-tertiary">
-                      <FileText className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-text-primary">Waiting for Job Description</h3>
-                      <p className="text-xs text-text-tertiary max-w-xs mt-1.5 leading-relaxed">
-                        Input position details and click &quot;Run AI Analysis&quot; to build requirements profile.
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <EmptyState 
+                  title="Waiting for Job Description" 
+                  description="Input position details and click 'Run AI Analysis' to build requirements profile."
+                  icon={FileText}
+                />
               </motion.div>
             )}
           </AnimatePresence>

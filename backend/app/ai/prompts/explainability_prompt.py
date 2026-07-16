@@ -28,7 +28,7 @@ Schema:
   "strengths": ["strength1", "strength2"],
   "weaknesses": ["weakness1"],
   "missing_skills": ["skill1"],
-  "why_ranked_high": "string (Explain the mathematical match in human terms)",
+  "why_ranked_high": "string (Explain every significant score component contributing to the overall_score. You MUST explicitly reference the specific score values from the Ranking Algorithm Result such as semantic_score, skill_score, experience_score, etc. If hidden_talent_bonus > 0, you MUST explicitly explain why, what transferable skills were detected, and how much bonus it contributed. Be highly specific and analytical. Avoid generic wording like 'Strong candidate'.)",
   "suggested_interview_questions": ["q1", "q2"],
   "risk_areas": ["risk1"],
   "improvement_suggestions": ["suggestion1"]

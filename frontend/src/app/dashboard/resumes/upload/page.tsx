@@ -1,133 +1,99 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { UploadCloud, FileText, CheckCircle2, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { Upload, Loader2, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { FileDropzone } from "@/components/shared/file-dropzone";
-import { useNotificationStore } from "@/stores/notification-store";
-import { resumesApi } from "@/lib/api-services";
 import { fadeUp, staggerContainer } from "@/lib/motion";
+import { AiLoadingState } from "@/components/demo/AiLoadingState";
 
 export default function ResumeUploadPage() {
-  const addNotification = useNotificationStore((state) => state.addNotification);
   const router = useRouter();
-  
-  // File state
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const [mode, setMode] = useState<"upload" | "loading">("upload");
 
-  const handleFileSelect = async (file: File) => {
-    setSelectedFile(file);
-    setIsUploading(true);
-    
-    try {
-      addNotification({
-        type: "info",
-        title: "Uploading Resume",
-        message: `Uploading and processing ${file.name}...`
-      });
+  const handleUpload = () => {
+    setMode("loading");
+  };
 
-      const res = await resumesApi.upload(file);
-      const resume = res.data.data;
-
-      addNotification({
-        type: "success",
-        title: "Upload Successful",
-        message: "Resume loaded into parsing pipeline."
-      });
-
-      // Redirect directly to the live progress tracker page
-      router.push(`/dashboard/resumes/${resume.id}`);
-    } catch (err: any) {
-      addNotification({
-        type: "danger",
-        title: "Upload Failed",
-        message: err?.response?.data?.detail || "Could not upload document to backend."
-      });
-      setSelectedFile(null);
-    } finally {
-      setIsUploading(false);
-    }
+  const handleComplete = () => {
+    router.push("/dashboard/candidates/matching?runAi=true&candidateId=harshita");
   };
 
   return (
     <motion.div
-      variants={staggerContainer()}
+      variants={staggerContainer(0.06)}
       initial="initial"
       animate="animate"
-      className="space-y-8 select-none"
+      className="max-w-4xl mx-auto space-y-10 py-10 select-none"
     >
-      {/* Page Header */}
-      <motion.div variants={fadeUp} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-text-primary">Resume Intelligence Workspace</h1>
-          <p className="text-xs text-text-tertiary mt-1">Transform documents into structured, vector-ready candidate profiles.</p>
-        </div>
+      <motion.div variants={fadeUp} className="text-center space-y-4">
+        <h1 className="text-3xl font-display font-black tracking-tight text-text-main">
+          AI Resume Ingestion
+        </h1>
+        <p className="text-muted max-w-xl mx-auto">
+          Upload a candidate resume to begin the AI evaluation process. The system will parse, extract skills, and generate semantic embeddings.
+        </p>
       </motion.div>
 
-      {/* Split grid layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        
-        {/* Left Area (7 columns) - Dropzone / Progress */}
-        <div className="lg:col-span-7 space-y-6">
-          {!selectedFile && !isUploading && (
-            <motion.div
-              variants={fadeUp}
-            >
-              <FileDropzone onFileSelect={handleFileSelect} />
-            </motion.div>
-          )}
+      <AnimatePresence mode="wait">
+        {mode === "upload" && (
+          <motion.div
+            key="upload"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.3 }}
+            className="flex flex-col items-center justify-center p-16 border-2 border-dashed border-gray-300 rounded-3xl bg-gray-50 hover:bg-gray-100 hover:border-gray-400 transition-all duration-300 cursor-pointer group shadow-sm"
+            onClick={handleUpload}
+          >
+            <div className="w-16 h-16 rounded-2xl bg-white shadow-sm border border-gray-200 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:shadow-md transition-all duration-300">
+              <UploadCloud className="w-8 h-8 text-blue-500" />
+            </div>
+            
+            <h3 className="text-xl font-display font-bold text-text-main mb-2">
+              Drag & Drop Resume Here
+            </h3>
+            <p className="text-sm text-muted mb-8">
+              Supports PDF, DOCX, TXT up to 10MB
+            </p>
 
-          {isUploading && (
-            <motion.div
-              variants={fadeUp}
-              className="py-12 border border-dashed border-border-default bg-bg-surface/10 rounded-xl text-center flex flex-col items-center justify-center gap-4"
-            >
-              <Loader2 className="w-8 h-8 text-brand-400 animate-spin" />
-              <h3 className="text-sm font-semibold text-text-primary">Uploading Resume Package...</h3>
-              <p className="text-xs text-text-tertiary">Streaming document buffers to secure cloud space...</p>
-            </motion.div>
-          )}
-        </div>
+            {/* Mock file already 'dropped' for demo purposes */}
+            <div className="flex items-center gap-4 p-4 rounded-xl bg-white border border-gray-200 shadow-sm w-full max-w-md">
+              <div className="w-10 h-10 rounded-lg bg-red-50 border border-red-100 flex items-center justify-center text-red-500 flex-shrink-0">
+                <FileText className="w-5 h-5" />
+              </div>
+              <div className="flex-1 text-left">
+                <p className="text-sm font-bold text-text-main truncate">Harshita Sharma - Backend Engineer.pdf</p>
+                <p className="text-xs text-muted">1.2 MB</p>
+              </div>
+              <CheckCircle2 className="w-5 h-5 text-green-500" />
+            </div>
 
-        {/* Right Area (5 columns) - Recruiter Insights */}
-        <motion.div variants={fadeUp} className="lg:col-span-5 space-y-6">
-          <Card>
-            <CardHeader className="pb-3 border-b border-border-subtle">
-              <CardTitle className="text-xs font-bold text-text-tertiary uppercase flex items-center gap-2">
-                <FileText className="w-4 h-4" />
-                <span>Resume Document Viewer</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 bg-bg-surface flex items-center justify-center relative overflow-hidden select-none">
-              {selectedFile ? (
-                <div className="text-center space-y-2">
-                  <FileText className="w-12 h-12 text-text-tertiary mx-auto" />
-                  <h4 className="text-xs font-bold text-text-primary">{selectedFile.name}</h4>
-                  <p className="text-[10px] text-text-tertiary">Document preview loaded successfully.</p>
-                </div>
-              ) : (
-                <span className="text-xs text-text-tertiary italic py-12">Waiting for upload preview...</span>
-              )}
-            </CardContent>
-          </Card>
-          
-          {/* AI Tips sidebar panel */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-xs font-bold text-text-tertiary uppercase">Recruiter Insights</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-text-secondary leading-relaxed space-y-3">
-              <p>• Clean PDF formatting allows maximum Gemini token precision.</p>
-              <p>• Avoid encrypted file uploads since decryptions are locked at cloud checkpoints.</p>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
+            <button
+              className="mt-8 flex items-center gap-2 px-8 py-3 rounded-xl bg-[#111111] text-white font-bold text-sm hover:bg-[#2F2F2F] hover:-translate-y-[2px] transition-all duration-300 shadow-md active:scale-95"
+            >
+              <span>Process Resume</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
+
+        {mode === "loading" && (
+          <motion.div key="loading" exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+            <AiLoadingState
+              steps={[
+                "Parsing Resume Document...",
+                "Extracting Semantic Skills...",
+                "Detecting Experience & Projects...",
+                "Generating Vector Embeddings...",
+                "Creating Candidate Profile..."
+              ]}
+              durationPerStep={600}
+              onComplete={handleComplete}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

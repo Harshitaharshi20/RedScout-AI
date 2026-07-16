@@ -27,7 +27,7 @@ jest.mock('next/navigation', () => ({
 
 // Mock next/link
 jest.mock('next/link', () => {
-  return ({ children, href }: any) => <a href={href}>{children}</a>;
+  return ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a>;
 });
 
 // Mock dynamic import
@@ -68,7 +68,7 @@ jest.mock('../lib/api-services', () => ({
 
 // Mock FileDropzone component to simplify upload triggering
 jest.mock('../components/shared/file-dropzone', () => ({
-  FileDropzone: function MockDropzone({ onFileSelect }: any) {
+  FileDropzone: function MockDropzone({ onFileSelect }: { onFileSelect: (file: File) => void }) {
     return (
       <button
         data-testid="file-dropzone-button"
@@ -82,10 +82,10 @@ jest.mock('../components/shared/file-dropzone', () => ({
 
 // Mock StatusBadge and ScoreRing components to avoid subcomponent complexity
 jest.mock('../components/shared/status-badge', () => ({
-  StatusBadge: ({ status }: any) => <span data-testid="status-badge">{status}</span>,
+  StatusBadge: ({ status }: { status: string }) => <span data-testid="status-badge">{status}</span>,
 }));
 jest.mock('../components/shared/score-ring', () => ({
-  ScoreRing: ({ score }: any) => <span data-testid="score-ring">{score}</span>,
+  ScoreRing: ({ score }: { score: number }) => <span data-testid="score-ring">{score}</span>,
 }));
 
 describe('Frontend Pages & Components Tests', () => {
@@ -176,6 +176,8 @@ describe('Frontend Pages & Components Tests', () => {
     };
     (dashboardApi.summary as jest.Mock).mockResolvedValueOnce(mockSummary);
     (jobsApi.list as jest.Mock).mockResolvedValueOnce(mockJobsList);
+    (candidatesApi.list as jest.Mock).mockResolvedValueOnce({ data: { data: { items: [], total: 0 } } });
+    (resumesApi.list as jest.Mock).mockResolvedValueOnce({ data: { data: { items: [], total: 0 } } });
 
     render(<DashboardPage />);
 
@@ -211,7 +213,7 @@ describe('Frontend Pages & Components Tests', () => {
     });
 
     // Delete FastAPI Dev
-    const fastapiCard = screen.getByText('FastAPI Dev').closest('.rounded-xl');
+    const fastapiCard = screen.getByText('FastAPI Dev').closest('.rounded-2xl');
     const deleteBtn = fastapiCard!.querySelector('button.text-danger');
     fireEvent.click(deleteBtn!);
 

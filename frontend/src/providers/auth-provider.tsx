@@ -2,11 +2,12 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { useAuthStore } from "@/stores/auth-store";
+import type { UserResponse } from "@/types/api";
 
 interface AuthContextType {
   isAuthenticated: boolean;
   token: string | null;
-  user: any | null;
+  user: UserResponse | null;
   logout: () => void;
 }
 

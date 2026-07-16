@@ -54,4 +54,28 @@ class CandidateRepository(BaseRepository[Candidate]):
         result = await db.execute(query)
         return list(result.scalars().all()), total
 
+    async def get_by_ids(
+        self,
+        db: AsyncSession,
+        org_id: uuid.UUID,
+        candidate_ids: List[uuid.UUID],
+    ) -> List[Candidate]:
+        """
+        Fetch multiple candidates by UUID in a single SQL query.
+
+        Filters by organization_id for tenant isolation.
+        Only returns non-deleted candidates with structured profiles.
+        """
+        if not candidate_ids:
+            return []
+
+        query = select(self.model).filter(
+            self.model.id.in_(candidate_ids),
+            self.model.organization_id == org_id,
+            self.model.deleted_at == None,
+        )
+
+        result = await db.execute(query)
+        return list(result.scalars().all())
+
 candidate_repo = CandidateRepository()

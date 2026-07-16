@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     # Intelligence Engine Settings
     AI_EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
     FAISS_INDEX_PATH: str = "./faiss_index.bin"
+    FAISS_RETRIEVAL_POOL: int = 50  # Number of candidates retrieved from FAISS before re-ranking
     
     ALLOWED_ORIGINS: List[str] = ["http://localhost", "http://localhost:3000"]
     LOG_LEVEL: str = "INFO"
